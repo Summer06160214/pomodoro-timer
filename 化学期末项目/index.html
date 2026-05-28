@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AP Chemistry Knowledge Gap Map</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Layer 1: API Login -->
+  <div id="layer-api" class="layer layer-center">
+    <div class="login-card">
+      <h1>AP Chemistry Knowledge Gap Map</h1>
+      <p class="login-subtitle">AI-Powered Error Analysis</p>
+
+      <div class="login-form">
+        <div class="form-group">
+          <label>AI Provider</label>
+          <select id="provider-select"></select>
+        </div>
+        <div class="form-group">
+          <label>Model</label>
+          <select id="model-select"></select>
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="password" id="api-key" placeholder="Enter your API key">
+        </div>
+        <button class="btn btn-primary btn-large" id="btn-verify-api">Verify & Continue</button>
+        <p class="login-note">Your API key is only stored in memory and never saved.</p>
+      </div>
+
+      <div id="api-error" class="api-error hidden"></div>
+      <div id="proxy-status" class="proxy-status hidden"></div>
+    </div>
+  </div>
+
+  <!-- Layer 2: Error Input -->
+  <div id="layer-input" class="layer hidden">
+    <header class="page-header">
+      <h2>Enter Your Errors</h2>
+      <button class="btn btn-secondary btn-small" id="btn-change-api">Change API Key</button>
+    </header>
+
+    <div class="input-layout">
+      <!-- Left: Add new error form -->
+      <div class="input-form-panel">
+        <h3>Add a Question</h3>
+        <div class="form-group">
+          <label>Question</label>
+          <textarea id="input-question" rows="4" placeholder="Paste or type the full question text..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Answer</label>
+            <textarea id="input-student-answer" rows="2" placeholder="What you answered"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Correct Answer</label>
+            <textarea id="input-correct-answer" rows="2" placeholder="The correct answer"></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Error Cause (Optional)</label>
+          <textarea id="input-error-cause" rows="2" placeholder="Why do you think you got it wrong? (optional)"></textarea>
+        </div>
+        <div class="action-bar">
+          <button class="btn btn-primary" id="btn-add-error">+ Add to List</button>
+          <button class="btn btn-secondary" id="btn-load-sample">Load Sample Data</button>
+          <button class="btn btn-danger" id="btn-clear-all">Clear All</button>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="image-upload-section">
+          <div class="divider"><span>OR upload an image</span></div>
+          <div id="upload-dropzone" class="dropzone">
+            <p>Drag & drop an image here, or click to browse</p>
+            <p class="dropzone-hint">JPG, PNG, GIF, WEBP, BMP</p>
+            <input type="file" id="image-upload" accept="image/*,.pdf" style="display: none;" multiple>
+            <button class="btn btn-secondary" onclick="document.getElementById('image-upload').click()">Select Image(s)</button>
+          </div>
+          <div id="upload-preview-area"></div>
+          <div class="action-bar" id="upload-actions" style="display: none;">
+            <button class="btn btn-primary" id="btn-extract-images">Extract Text from Image(s)</button>
+            <button class="btn btn-secondary" id="btn-clear-images">Clear</button>
+          </div>
+          <div id="upload-status" class="status hidden"></div>
+        </div>
+      </div>
+
+      <!-- Right: Added errors list -->
+      <div class="input-list-panel">
+        <h3>Added Questions <span id="question-count" class="count-badge">0</span></h3>
+        <div id="questions-list" class="questions-list">
+          <p class="empty-hint">No questions yet. Add one above.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Start Analysis button (conditional) -->
+    <div id="start-analysis-bar" class="start-analysis-bar hidden">
+      <div class="start-analysis-inner">
+        <span id="ready-text">1 question ready for analysis</span>
+        <button class="btn btn-primary btn-large" id="btn-start-analysis">Start Analysis</button>
+      </div>
+    </div>
+
+    <div id="progress-panel" class="progress-panel hidden">
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-bar"></div></div>
+      <p class="progress-text" id="progress-text">Preparing...</p>
+    </div>
+    <div id="analysis-status" class="status hidden"></div>
+  </div>
+
+  <!-- Layer 3: Analysis Results -->
+  <div id="layer-results" class="layer hidden">
+    <header class="results-header">
+      <h2>Knowledge Gap Map</h2>
+      <button class="btn btn-secondary" id="btn-add-more">+ Add More Errors</button>
+    </header>
+
+    <div class="results-content">
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-container">
+          <canvas id="chart-knowledge"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-error-types"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-mastery"></canvas>
+        </div>
+      </div>
+
+      <!-- Priority List -->
+      <div class="result-section">
+        <h3>Priority Study List</h3>
+        <div id="priority-list">
+          <p class="empty-hint">No analysis results yet.</p>
+        </div>
+      </div>
+
+      <!-- Weaknesses -->
+      <div class="result-section">
+        <h3>Identified Weaknesses</h3>
+        <div id="weaknesses-list">
+          <p class="empty-hint">No analysis results yet.</p>
+        </div>
+      </div>
+
+      <!-- Study Plan -->
+      <div class="result-section">
+        <h3>Recommended Study Plan</h3>
+        <div id="study-plan-content">
+          <p class="empty-hint">No analysis results yet.</p>
+        </div>
+      </div>
+
+      <!-- Per-Question Analysis -->
+      <div class="result-section">
+        <h3>Per-Question Analysis</h3>
+        <div id="single-analysis-list" class="analysis-cards">
+          <p class="empty-hint">No analysis results yet.</p>
+        </div>
+      </div>
+
+      <div class="action-bar results-actions">
+        <button class="btn btn-primary" id="btn-export-report">Export Report (Print to PDF)</button>
+        <button class="btn btn-secondary" id="btn-back-to-input">+ Add More Errors</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
