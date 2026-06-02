@@ -104,8 +104,24 @@ function bindEvents() {
 
   // Layer 3
   document.getElementById('btn-add-more').addEventListener('click', () => showLayer('input'));
-  document.getElementById('btn-back-to-input').addEventListener('click', () => showLayer('input'));
   document.getElementById('btn-export-report').addEventListener('click', exportReport);
+
+  // Sidebar tabs
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const tab = item.dataset.tab;
+      switchTab(tab);
+    });
+  });
+
+  // Modal
+  document.getElementById('btn-close-modal').addEventListener('click', closeErrorModal);
+  document.getElementById('error-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'error-modal') closeErrorModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeErrorModal();
+  });
 }
 
 // ========== Layer 1: API Verification ==========
@@ -435,29 +451,45 @@ function renderAnalysisResults(result) {
   renderErrorTypeStats(overall.error_type_stats, 'chart-error-types');
   renderUnitMastery(overall.unit_mastery, 'chart-mastery');
 
-  renderSingleAnalyses(result.single_analyses);
+  renderErrorCards(result.single_analyses);
   renderPriorityList(overall.priority_list);
   renderWeaknesses(overall.repeated_weaknesses, overall.core_problems);
   renderStudyPlan(overall.study_plan);
+
+  // Default to overview tab
+  switchTab('overview');
 }
 
-function renderSingleAnalyses(analyses) {
-  const container = document.getElementById('single-analysis-list');
-  container.innerHTML = analyses.map((a, i) => `
-    <div class="analysis-card">
-      <div class="analysis-card-header">
-        <span class="analysis-number">Q${i + 1}</span>
-        <span class="analysis-topic">${escapeHtml(a.knowledge_point || 'Unknown')}</span>
-        <span class="analysis-badge">${escapeHtml(a.error_type || 'Unknown')}</span>
+function renderErrorCards(analyses) {
+  const container = document.getElementById('error-cards-list');
+  if (!analyses || analyses.length === 0) {
+    container.innerHTML = '<p class="empty-hint">No analysis results yet.</p>';
+    return;
+  }
+
+  container.innerHTML = analyses.map((a, i) => {
+    const question = questions.find(q => q.id === a.question_id) || {};
+    const questionPreview = question.question ? question.question.substring(0, 80) + (question.question.length > 80 ? '...' : '') : 'No question text';
+    return `
+      <div class="error-card" onclick="openErrorModal(${i})" data-index="${i}">
+        <div class="error-card-header">
+          <span class="error-card-num">Q${i + 1}</span>
+          <span class="error-card-badge">${escapeHtml(a.error_type || 'Unknown')}</span>
+        </div>
+        <div class="error-card-topic">${escapeHtml(a.knowledge_point || 'Unknown')}</div>
+        <div class="error-card-meta">
+          <div class="meta-row">
+            <span class="meta-label">Sub-topic:</span>
+            <span class="meta-value">${escapeHtml(a.sub_topic || 'N/A')}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Weakness:</span>
+            <span class="meta-value weak">${escapeHtml(a.weakness || 'N/A')}</span>
+          </div>
+        </div>
       </div>
-      <div class="analysis-card-body">
-        <p><strong>Sub-topic:</strong> ${escapeHtml(a.sub_topic || 'N/A')}</p>
-        <p><strong>Reason:</strong> ${escapeHtml(a.error_reason || 'N/A')}</p>
-        <p><strong>Weakness:</strong> <span class="weakness-text">${escapeHtml(a.weakness || 'N/A')}</span></p>
-        <p><strong>Suggestion:</strong> ${escapeHtml(a.suggestion || 'N/A')}</p>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderPriorityList(priorities) {
@@ -533,6 +565,54 @@ function renderStudyPlan(plan) {
 
 function hideAnalysisResults() {
   // Charts are recreated each time, no need to hide
+}
+
+function switchTab(tab) {
+  const validTabs = ['overview', 'errors', 'plan'];
+  if (!validTabs.includes(tab)) return;
+
+  // Update sidebar nav items
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const isActive = item.dataset.tab === tab;
+    item.classList.toggle('active', isActive);
+  });
+
+  // Show/hide panels directly
+  validTabs.forEach(name => {
+    const panel = document.getElementById('panel-' + name);
+    if (panel) {
+      panel.classList.toggle('active', name === tab);
+    }
+  });
+
+  // Update title
+  const titles = { overview: 'Data Overview', errors: 'Error Analysis', plan: 'Study Plan' };
+  const titleEl = document.getElementById('section-title');
+  if (titleEl) titleEl.textContent = titles[tab] || '';
+}
+
+function openErrorModal(index) {
+  if (!analysisResult || !analysisResult.single_analyses[index]) return;
+  const a = analysisResult.single_analyses[index];
+  const question = questions.find(q => q.id === a.question_id) || {};
+
+  document.getElementById('modal-question').textContent = question.question || 'No question text available';
+  document.getElementById('modal-student-answer').textContent = question.studentAnswer || '—';
+  document.getElementById('modal-correct-answer').textContent = question.correctAnswer || '—';
+  document.getElementById('modal-knowledge').textContent = a.knowledge_point || 'Unknown';
+  document.getElementById('modal-subtopic').textContent = a.sub_topic || 'N/A';
+  document.getElementById('modal-error-type').textContent = a.error_type || 'Unknown';
+  document.getElementById('modal-reason').textContent = a.error_reason || 'N/A';
+  document.getElementById('modal-weakness').textContent = a.weakness || 'N/A';
+  document.getElementById('modal-suggestion').textContent = a.suggestion || 'N/A';
+
+  document.getElementById('error-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeErrorModal() {
+  document.getElementById('error-modal').classList.add('hidden');
+  document.body.style.overflow = '';
 }
 
 function exportReport() {

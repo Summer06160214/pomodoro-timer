@@ -106,12 +106,20 @@ class ErrorAnalyzer {
         suggested_resources: ['Review textbook chapter', 'Practice FRQ problems']
       }));
 
+    // Compute unit mastery: each error costs 15 points, floor at 20%
+    const unitMastery = {};
+    const unitNames = Object.keys(AP_CHEMISTRY_TOPICS);
+    unitNames.forEach(unitName => {
+      const errorsInUnit = knowledgeDistribution[unitName] || 0;
+      unitMastery[unitName] = errorsInUnit === 0 ? 100 : Math.max(20, Math.round(100 - errorsInUnit * 15));
+    });
+
     return {
       knowledge_distribution: knowledgeDistribution,
       error_type_stats: errorTypeStats,
       repeated_weaknesses: repeatedWeaknesses,
       core_problems: ['Multiple knowledge gaps identified across different units'],
-      unit_mastery: {},
+      unit_mastery: unitMastery,
       priority_list: priorityList,
       study_plan: {
         immediate_actions: ['Review errors with teacher', 'Re-read textbook chapters'],

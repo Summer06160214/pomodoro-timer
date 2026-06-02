@@ -116,60 +116,133 @@
 
   <!-- Layer 3: Analysis Results -->
   <div id="layer-results" class="layer hidden">
-    <header class="results-header">
-      <h2>Knowledge Gap Map</h2>
-      <button class="btn btn-secondary" id="btn-add-more">+ Add More Errors</button>
-    </header>
+    <div class="results-layout">
+      <!-- Sidebar -->
+      <aside class="results-sidebar">
+        <div class="sidebar-brand">Knowledge Gap Map</div>
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+            <span class="nav-icon">&#9638;</span> Data Overview
+          </button>
+          <button class="nav-item" data-tab="errors" onclick="switchTab('errors')">
+            <span class="nav-icon">&#9636;</span> Error Analysis
+          </button>
+          <button class="nav-item" data-tab="plan" onclick="switchTab('plan')">
+            <span class="nav-icon">&#9733;</span> Study Plan
+          </button>
+        </nav>
+      </aside>
 
-    <div class="results-content">
-      <!-- Charts -->
-      <div class="charts-grid">
-        <div class="chart-container">
-          <canvas id="chart-knowledge"></canvas>
+      <!-- Main Content -->
+      <main class="results-main">
+        <header class="results-topbar">
+          <h2 id="section-title">Data Overview</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-primary" id="btn-export-report">Export PDF</button>
+            <button class="btn btn-secondary" id="btn-add-more">+ Add More</button>
+          </div>
+        </header>
+
+        <div class="results-body">
+          <!-- Overview Panel -->
+          <div id="panel-overview" class="tab-panel active">
+            <div class="charts-row">
+              <div class="chart-box">
+                <canvas id="chart-knowledge"></canvas>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-error-types"></canvas>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-mastery"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Errors Panel -->
+          <div id="panel-errors" class="tab-panel">
+            <div id="error-cards-list" class="error-cards-grid">
+              <p class="empty-hint">No analysis results yet.</p>
+            </div>
+          </div>
+
+          <!-- Plan Panel -->
+          <div id="panel-plan" class="tab-panel">
+            <div class="plan-layout">
+              <div class="plan-card">
+                <h3>Priority Study List</h3>
+                <div id="priority-list">
+                  <p class="empty-hint">No analysis results yet.</p>
+                </div>
+              </div>
+              <div class="plan-card">
+                <h3>Identified Weaknesses</h3>
+                <div id="weaknesses-list">
+                  <p class="empty-hint">No analysis results yet.</p>
+                </div>
+              </div>
+              <div class="plan-card">
+                <h3>Recommended Study Plan</h3>
+                <div id="study-plan-content">
+                  <p class="empty-hint">No analysis results yet.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="chart-container">
-          <canvas id="chart-error-types"></canvas>
-        </div>
-        <div class="chart-container">
-          <canvas id="chart-mastery"></canvas>
-        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Error Detail Modal -->
+  <div id="error-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Question Detail</h3>
+        <button class="btn-icon" id="btn-close-modal">&times;</button>
       </div>
-
-      <!-- Priority List -->
-      <div class="result-section">
-        <h3>Priority Study List</h3>
-        <div id="priority-list">
-          <p class="empty-hint">No analysis results yet.</p>
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4>Original Question</h4>
+          <p id="modal-question" class="modal-text"></p>
         </div>
-      </div>
-
-      <!-- Weaknesses -->
-      <div class="result-section">
-        <h3>Identified Weaknesses</h3>
-        <div id="weaknesses-list">
-          <p class="empty-hint">No analysis results yet.</p>
+        <div class="modal-answers">
+          <div class="modal-answer-box wrong">
+            <span class="answer-label">Your Answer</span>
+            <p id="modal-student-answer"></p>
+          </div>
+          <div class="modal-answer-box correct">
+            <span class="answer-label">Correct Answer</span>
+            <p id="modal-correct-answer"></p>
+          </div>
         </div>
-      </div>
-
-      <!-- Study Plan -->
-      <div class="result-section">
-        <h3>Recommended Study Plan</h3>
-        <div id="study-plan-content">
-          <p class="empty-hint">No analysis results yet.</p>
+        <div class="modal-divider"></div>
+        <div class="modal-analysis">
+          <div class="analysis-row">
+            <span class="analysis-label">Knowledge Point</span>
+            <span id="modal-knowledge" class="analysis-value"></span>
+          </div>
+          <div class="analysis-row">
+            <span class="analysis-label">Sub-topic</span>
+            <span id="modal-subtopic" class="analysis-value"></span>
+          </div>
+          <div class="analysis-row">
+            <span class="analysis-label">Error Type</span>
+            <span id="modal-error-type" class="modal-badge"></span>
+          </div>
+          <div class="analysis-row block">
+            <span class="analysis-label">Reason</span>
+            <p id="modal-reason" class="analysis-text"></p>
+          </div>
+          <div class="analysis-row block">
+            <span class="analysis-label">Weakness</span>
+            <p id="modal-weakness" class="analysis-text weakness"></p>
+          </div>
+          <div class="analysis-row block">
+            <span class="analysis-label">Suggestion</span>
+            <p id="modal-suggestion" class="analysis-text"></p>
+          </div>
         </div>
-      </div>
-
-      <!-- Per-Question Analysis -->
-      <div class="result-section">
-        <h3>Per-Question Analysis</h3>
-        <div id="single-analysis-list" class="analysis-cards">
-          <p class="empty-hint">No analysis results yet.</p>
-        </div>
-      </div>
-
-      <div class="action-bar results-actions">
-        <button class="btn btn-primary" id="btn-export-report">Export Report (Print to PDF)</button>
-        <button class="btn btn-secondary" id="btn-back-to-input">+ Add More Errors</button>
       </div>
     </div>
   </div>

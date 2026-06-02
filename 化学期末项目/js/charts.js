@@ -94,7 +94,12 @@ function renderUnitMastery(unitMastery, containerId) {
 
   const unitNames = Object.keys(AP_CHEMISTRY_TOPICS);
   const labels = unitNames.map(u => u.replace('Unit ', 'U'));
-  const data = unitNames.map(u => unitMastery[u] ?? 100);
+  // If backend didn't send unit_mastery, show all as 0 to indicate "no data" instead of fake 100
+  const hasData = unitMastery && Object.keys(unitMastery).length > 0;
+  const data = unitNames.map(u => {
+    if (hasData) return unitMastery[u] ?? 0;
+    return 0;
+  });
 
   masteryChart = new Chart(ctx, {
     type: 'radar',
